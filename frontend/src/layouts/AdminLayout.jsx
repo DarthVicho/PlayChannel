@@ -1,10 +1,30 @@
+import { useEffect, useState } from "react";
 import { NavLink, Outlet } from "react-router-dom";
-import '../css/AdminLayout.css'
-import '../css/Admin.css'
+import '../css/AdminLayout.css';
+import '../css/Admin.css';
+
+const API_URL = "http://127.0.0.1:5000";
 
 function AdminLayout() {
+    const [tema, setTema] = useState("oscuro");
+    useEffect(() => {
+        const cargarTema = async () => {
+            try {
+                const respuesta = await fetch(`${API_URL}/api/configuracion/admin`);
+                if (!respuesta.ok) return;
+                const datos = await respuesta.json();
+                if (datos.tema === "claro" || datos.tema === "oscuro") {
+                    setTema(datos.tema);
+                }
+            } catch (error) {
+                console.error("Error al cargar el tema administrativo:", error);
+            }
+        };
+        cargarTema();
+    }, []);
+
     return (
-        <div className="app-layout-admin">
+        <div className={`app-layout-admin tema-${tema}`}>
             <aside className="sidebar-admin">
                 <div className="sidebar-brand-admin">
                     <div className="brand-icon-admin">▶</div>
@@ -47,11 +67,11 @@ function AdminLayout() {
                 </div>
             </aside>
 
-            <main className="main-content">
-                <Outlet />
+            <main className="admin-main-content">
+                <Outlet context={{ tema, setTema }} />
             </main>
         </div>
     );
-    }
+}
 
 export default AdminLayout;

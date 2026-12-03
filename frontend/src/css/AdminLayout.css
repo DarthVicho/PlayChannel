@@ -1,6 +1,6 @@
 .app-layout-admin {
     min-height: 100vh;
-    background: #111820;
+    background: linear-gradient(180deg, #111820 0%, #1c2a35 50%, #243644 100%);
     color: #f1f5f9;
 }
 
@@ -11,7 +11,7 @@
     padding: 28px 18px;
     display: flex;
     flex-direction: column;
-    background: #0c1d2b;
+    background: transparent;
     border-right: 1px solid #20384a;
     z-index: 10;
 }
@@ -97,24 +97,232 @@
     background: #34d399;
 }
 
-.main-content {
+.admin-main-content {
     min-height: 100vh;
     margin-left: 245px;
-    padding: 32px;
+    background: transparent;
+}
+
+/* TEMA CLARO DEL PANEL ADMINISTRATIVO */
+.app-layout-admin.tema-claro {
+    background: #f1f4f8;
+    color: #263445;
+}
+
+.tema-claro .sidebar-admin {
+    background: #ffffff;
+    border-right-color: #dce3eb;
+}
+
+.tema-claro .sidebar-brand-admin h1 {
+    color: #263445;
+}
+
+.tema-claro .sidebar-brand-admin span,
+.tema-claro .sidebar-footer {
+    color: #718096;
+}
+
+.tema-claro .nav-link {
+    color: #526174;
+}
+
+.tema-claro .nav-link:hover {
+    background: #edf1f6;
+    color: #263445;
+}
+
+.tema-claro .nav-link.active {
+    background: #eee9fc;
+    color: #6846b5;
+    box-shadow: inset 3px 0 #8b5cf6;
+}
+
+.tema-claro .admin-main-content,
+.tema-claro .admin-page {
+    background: #f1f4f8;
+    color: #263445;
+}
+
+.tema-claro .admin-header {
+    border-bottom-color: #dce3eb;
+}
+
+.tema-claro .admin-header h1,
+.tema-claro .admin-section h2,
+.tema-claro .admin-card h3,
+.tema-claro .admin-movie-info h3,
+.tema-claro .admin-serie-info h3,
+.tema-claro .admin-catalogo-controles h3,
+.tema-claro .admin-catalogo-grid .admin-movie-info h3,
+.tema-claro .admin-catalogo-vacio h3 {
+    color: #263445;
+}
+
+.tema-claro .admin-header p,
+.tema-claro .admin-description,
+.tema-claro .admin-card p,
+.tema-claro .admin-movie-info p,
+.tema-claro .admin-serie-anio,
+.tema-claro .admin-serie-descripcion,
+.tema-claro .admin-catalogo-grid .admin-movie-info p,
+.tema-claro .admin-catalogo-vacio {
+    color: #64748b;
+}
+
+.tema-claro .admin-header-icon {
+    background: #ffffff;
+    border-color: #dce3eb;
+}
+
+.tema-claro .admin-card,
+.tema-claro .admin-form,
+.tema-claro .admin-movie-card,
+.tema-claro .admin-serie-card,
+.tema-claro .admin-catalogo-resumen .admin-card,
+.tema-claro .admin-catalogo-grid .admin-movie-card,
+.tema-claro .admin-catalogo-vacio {
+    background: #ffffff;
+    border-color: #dce3eb;
+}
+
+.tema-claro .admin-card:hover,
+.tema-claro .admin-movie-card:hover {
+    background: #f8fafc;
+}
+
+.tema-claro .admin-card-icon,
+.tema-claro .admin-movie-poster-placeholder,
+.tema-claro .admin-catalogo-poster,
+.tema-claro .admin-catalogo-poster .admin-movie-poster-placeholder {
+    background: #e8edf3;
+}
+
+.tema-claro .admin-form-group label {
+    color: #344256;
+}
+
+.tema-claro .admin-form-group input,
+.tema-claro .admin-form-group textarea,
+.tema-claro .admin-form-group select {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #263445;
+}
+
+.tema-claro .admin-form-group input::placeholder,
+.tema-claro .admin-form-group textarea::placeholder {
+    color: #94a3b8;
+}
+
+.tema-claro .admin-form-group input[type="file"] {
+    color: #526174;
+}
+
+.tema-claro .admin-form-group input[type="file"]::file-selector-button {
+    background: #e8edf3;
+    color: #263445;
+}
+
+.tema-claro .admin-back-button,
+.tema-claro .admin-serie-actions button,
+.tema-claro .admin-current-file,
+.tema-claro .admin-catalogo-filtros button {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #344256;
+}
+
+.tema-claro .admin-back-button:hover,
+.tema-claro .admin-serie-actions button:hover {
+    background: #f1f5f9;
+}
+
+.tema-claro .admin-catalogo-filtros button:hover,
+.tema-claro .admin-catalogo-filtros button.activo {
+    background: #d4aa50;
+    border-color: #d4aa50;
+    color: #263445;
+}
+
+.tema-claro .admin-funcionalidad-card {
+    background: #ffffff;
+    border-color: #dce3eb;
+}
+
+.tema-claro .admin-funcionalidad-info h3 {
+    color: #263445;
+}
+
+.tema-claro .admin-funcionalidad-info p {
+    color: #64748b;
+}
+
+.tema-claro .admin-funcionalidad-icon {
+    background: #edf1f6;
+}
+
+.tema-claro .admin-tema-option {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #344256;
+}
+
+.tema-claro .admin-tema-option.seleccionado {
+    background: #fff8e8;
+    border-color: #d4aa50;
+    color: #8a641b;
+}
+
+/* CONSERVAR COLORES ORIGINALES DE LOS BOTONES DE SERIES */
+.app-layout-admin.tema-claro .admin-serie-actions .admin-submit-button {
+    background: #d4aa50;
+    color: #111;
+    border: none;
+}
+
+.app-layout-admin.tema-claro .admin-serie-actions .admin-submit-button:hover:not(:disabled) {
+    background: #e2bd6c;
+}
+
+.app-layout-admin.tema-claro .admin-serie-actions .admin-edit-button {
+    background: transparent;
+    border: 1px solid #d4aa50;
+    color: #d4aa50;
+}
+
+.app-layout-admin.tema-claro .admin-serie-actions .admin-edit-button:hover {
+    background: #d4aa50;
+    color: #111;
+}
+
+.app-layout-admin.tema-claro .admin-serie-actions .admin-delete-button {
+    background: transparent;
+    border: 1px solid #b84040;
+    color: #e05a5a;
+}
+
+.app-layout-admin.tema-claro .admin-serie-actions .admin-delete-button:hover {
+    background: #b84040;
+    color: #ffffff;
+}
+
+.app-layout-admin.tema-claro .admin-list-section h2 {
+    color: #263445;
 }
 
 @media (max-width: 700px) {
     .sidebar {
-    width: 190px;
-    padding: 20px 12px;
+        width: 190px;
+        padding: 20px 12px;
     }
 
-    .main-content {
-    margin-left: 190px;
-    padding: 20px;
+    .admin-main-content {
+        margin-left: 190px;
+        padding: 20px;
     }
 
     .sidebar-brand h1 {
-    font-size: 15px;
+        font-size: 15px;
     }
 }

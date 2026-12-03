@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Admin from "./pages/Admin";
-import MainLayout from "./layouts/MainLayout";
+import UserLayout from "./layouts/UserLayout";
 import AdminLayout from "./layouts/AdminLayout";
 import Inicio from "./pages/Index"
 import Contenido from "./pages/Contenido";
@@ -23,11 +23,11 @@ function App() {
           <Route path="admin/catalogo" element={<AdminCatalogo />}/>
           <Route path="admin/funcionalidades" element={<AdminFuncionalidades />}/>
         </Route>
-        <Route path="/" element={<MainLayout />}>
+        <Route path="/" element={<UserLayout />}>
           <Route index element={<Inicio />} />
-          <Route path="contenido" element={<Contenido />} />
-          <Route path="catalogo" element={<Catalogo />} />
-          <Route path="configuracion" element={<Configuracion />} />
+          <Route path="user/mi-contenido" element={<Contenido />} />
+          <Route path="user/catalogo" element={<Catalogo />} />
+          <Route path="user/configuracion" element={<Configuracion />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

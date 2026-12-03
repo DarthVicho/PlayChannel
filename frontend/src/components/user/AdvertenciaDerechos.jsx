@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "../css/AdvertenciaDerechos.css";
+import "../../css/AdvertenciaDerechos.css";
 
 // Muestra el aviso de derechos de autor una sola vez por sesión del navegador.
 function AdvertenciaDerechos() {
