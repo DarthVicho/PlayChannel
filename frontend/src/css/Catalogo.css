@@ -348,6 +348,138 @@
     cursor: default;
 }
 
+/* ========================================
+    CATÁLOGO - MODO CLARO
+======================================== */
+.app-layout.tema-claro .catalogo-page {
+    color: #263445;
+}
+
+/* Encabezado */
+.app-layout.tema-claro .catalogo-header {
+    border-bottom-color: #dce3eb;
+}
+
+.app-layout.tema-claro .catalogo-header h1 {
+    color: #263445;
+}
+
+.app-layout.tema-claro .catalogo-header p {
+    color: #64748b;
+}
+
+.app-layout.tema-claro .catalogo-header-icon {
+    background: #ffffff;
+    border: 1px solid #dce3eb;
+    color: #e5a84b;
+}
+
+/* Controles */
+.app-layout.tema-claro .catalogo-controles h2 {
+    color: #263445;
+}
+
+.app-layout.tema-claro .catalogo-controles p {
+    color: #64748b;
+}
+
+/* Filtros */
+.app-layout.tema-claro .catalogo-filtros button {
+    background: #ffffff;
+    border-color: #dce3eb;
+    color: #64748b;
+}
+
+.app-layout.tema-claro .catalogo-filtros button.activo {
+    background: #e5a84b;
+    border-color: #e5a84b;
+    color: #171c22;
+}
+
+/* Tarjetas */
+.app-layout.tema-claro .catalogo-card {
+    background: #ffffff;
+    border-color: #dce3eb;
+}
+
+.app-layout.tema-claro .catalogo-card:hover {
+    border-color: #e8aa45;
+}
+
+/* Póster */
+.app-layout.tema-claro .catalogo-poster-container {
+    background: #e9eef4;
+}
+
+.app-layout.tema-claro .catalogo-poster-placeholder {
+    background: #e9eef4;
+    color: #e8aa45;
+}
+
+/* Información */
+.app-layout.tema-claro .catalogo-card-info {
+    background: #ffffff;
+}
+
+.app-layout.tema-claro .catalogo-card-info h3 {
+    color: #263445;
+}
+
+.app-layout.tema-claro .catalogo-card-info p {
+    color: #64748b;
+}
+
+.app-layout.tema-claro .catalogo-tipo {
+    color: #e5a84b;
+}
+
+/* Botón para agregar */
+.app-layout.tema-claro .catalogo-agregar {
+    background: rgba(5, 12, 20, 0.48);
+    color: #ffffff;
+}
+
+.app-layout.tema-claro .catalogo-agregar-icono {
+    border-color: #ffffff;
+    color: #ffffff;
+}
+
+.app-layout.tema-claro .catalogo-agregar-icono:hover {
+    border-color: #e8aa45;
+    color: #e8aa45;
+}
+
+/* Contenido agregado */
+.app-layout.tema-claro .catalogo-agregar.agregado {
+    border-color: #3b7654;
+    background: #243d30;
+    color: #78d99b;
+}
+
+/* Mensajes */
+.app-layout.tema-claro .catalogo-error {
+    color: #b42332;
+}
+
+.app-layout.tema-claro .catalogo-exito {
+    color: #237a48;
+}
+
+/* Catálogo vacío */
+
+.app-layout.tema-claro .catalogo-vacio {
+    color: #64748b;
+}
+
+.app-layout.tema-claro .catalogo-vacio h3 {
+    color: #263445;
+}
+
+.app-layout.tema-claro .catalogo-vacio span {
+    color: #e5a84b;
+}
+
+
 /* Adapta el catálogo a pantallas pequeñas. */
 @media (max-width: 600px) {
     .catalogo-page {

@@ -1,14 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
-import Reproductor from "../components/Reproductor";
-import AdvertenciaDerechos from "../components/AdvertenciaDerechos";
+import { useCallback, useEffect, useState, useRef } from "react";
+import { useOutletContext } from "react-router-dom";
+import Reproductor from "../components/user/Reproductor";
+import AdvertenciaDerechos from "../components/user/AdvertenciaDerechos";
 import "../css/Index.css";
 
 const API_URL = "http://127.0.0.1:5000";
 
 function Inicio() {
-  const [contenido, setContenido] = useState(null);
+  const { contenidoActual: contenido, setContenidoActual: setContenido } = useOutletContext();
+  const inicializandoRef = useRef(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [reproduccionAutomatica, setReproduccionAutomatica] = useState(true);
+  const [configuracionCargada, setConfiguracionCargada] = useState(false);
 
   //Solicita el siguiente contenido al canal.
   const cargarSiguienteContenido = useCallback(async () => {
@@ -34,10 +38,39 @@ function Inicio() {
     }
   }, []);
 
-  //Carga el primer contenido al entrar en Inicio.
-  useEffect(() => {
-    cargarSiguienteContenido();
-  }, [cargarSiguienteContenido]);
+//Carga las preferencias cada vez que se monta Inicio.
+useEffect(() => {
+  let cancelado = false;
+  async function cargarPreferencias() {
+    try {
+      const respuesta = await fetch(`${API_URL}/api/configuracion/usuario`);
+      if (!respuesta.ok) throw new Error("No se pudo cargar la configuración");
+      const configuracion = await respuesta.json();
+      if (!cancelado) {
+        setReproduccionAutomatica(configuracion.reproduccion_automatica === "1");
+      }
+    } catch (err) {
+      console.error("No se pudo cargar la preferencia de reproducción:", err);
+    } finally {
+      if (!cancelado) setConfiguracionCargada(true);
+    }
+  }
+  cargarPreferencias();
+  return () => {
+    cancelado = true;
+  };
+}, []);
+
+//Carga contenido solamente si todavía no existe uno guardado.
+useEffect(() => {
+  if (contenido) {
+    setCargando(false);
+    return;
+  }
+  if (inicializandoRef.current) return;
+  inicializandoRef.current = true;
+  cargarSiguienteContenido();
+}, [contenido, cargarSiguienteContenido]);
 
   const esPelicula = contenido?.tipo === "pelicula";
   const esEpisodio = contenido?.tipo === "episodio";
@@ -82,7 +115,7 @@ function Inicio() {
                 Intentar nuevamente
               </button>
             </div>
-          ) : (esPelicula || esEpisodio) && contenido.ruta_archivo ? (
+          ) : configuracionCargada && (esPelicula || esEpisodio) && contenido.ruta_archivo ? (
             <Reproductor
               key={`${contenido.tipo}-${contenido.id}`}
               pelicula={{
@@ -90,6 +123,7 @@ function Inicio() {
                 tipo: contenido.tipo
               }}
               onTerminado={cargarSiguienteContenido}
+              reproduccionAutomatica={reproduccionAutomatica}
             />
           ) : (
             <div className="player-placeholder">
@@ -102,29 +136,6 @@ function Inicio() {
               </p>
             </div>
           )}
-          {/*
-          <div className="player-info">
-            <div>
-              <span className="section-label">SELECCIÓN ACTUAL</span>
-              <h3>{contenido?.titulo || "Esperando contenido"}</h3>
-              <p>
-                {contenido?.tipo === "pelicula"
-                  ? "Película seleccionada por el canal"
-                  : contenido?.tipo === "serie"
-                    ? "Serie seleccionada por el canal"
-                    : "Las películas y series aparecerán en este espacio."}
-              </p>
-            </div>
-
-            <button
-              className="boton-siguiente"
-              onClick={cargarSiguienteContenido}
-              disabled={cargando}
-            >
-              {cargando ? "Buscando..." : "Siguiente selección"}
-            </button>
-          </div>
-          */}
         </section>
       </section>
     </main>

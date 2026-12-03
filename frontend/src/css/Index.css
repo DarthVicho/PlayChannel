@@ -4,12 +4,17 @@
 
 :root {
   font-family: Inter, system-ui, Arial, sans-serif;
-  color: #f1f5f9;
-  background: #08141f;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color-scheme: dark;
+  --fondo-app: #08141f;
+  --fondo-sidebar: #0c1d2b;
+  --fondo-panel: #111c20;
+  --borde-app: #20384a;
+  --texto-principal: #f1f5f9;
+  --texto-secundario: #9bb0c2;
 }
 
 html,
@@ -69,4 +74,14 @@ p {
   border-radius: 8px;
   background: #7c3aed;
   color: white;
+}
+
+.tema-claro {
+  --fondo-app: #f1f5f9;
+  --fondo-sidebar: #ffffff;
+  --fondo-panel: #ffffff;
+  --borde-app: #d5dee8;
+  --texto-principal: #172536;
+  --texto-secundario: #64748b;
+  color-scheme: light;
 }

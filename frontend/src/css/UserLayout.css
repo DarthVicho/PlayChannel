@@ -1,0 +1,176 @@
+/* ========================================
+  LAYOUT GENERAL
+======================================== */
+.app-layout {
+  min-height: 100vh;
+  background: var(--fondo-app);
+  color: var(--texto-principal);
+  transition: background 0.2s, color 0.2s;
+}
+
+/* ========================================
+  SIDEBAR
+======================================== */
+.sidebar {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 245px;
+  padding: 28px 18px;
+  display: flex;
+  flex-direction: column;
+  background: var(--fondo-sidebar);
+  border-right: 1px solid var(--borde-app);
+  z-index: 10;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 35px;
+}
+
+.brand-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #8b5cf6, #22d3ee);
+  color: white;
+  font-size: 21px;
+}
+
+.sidebar-brand h1 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.sidebar-brand span {
+  display: block;
+  margin-top: 5px;
+  color: var(--texto-secundario);
+  font-size: 12px;
+}
+
+/* ========================================
+  NAVEGACIÓN
+======================================== */
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 14px;
+  border-radius: 10px;
+  color: var(--texto-secundario);
+  text-decoration: none;
+  transition: 0.2s ease;
+}
+
+.nav-link span {
+  width: 20px;
+  text-align: center;
+  font-size: 18px;
+}
+
+.nav-link:hover {
+  background: var(--fondo-app);
+  color: var(--texto-principal);
+}
+
+.nav-link.active {
+  background: #312653;
+  color: #d8c7ff;
+  box-shadow: inset 3px 0 #a78bfa;
+}
+
+/* ========================================
+  PIE DEL SIDEBAR
+======================================== */
+.sidebar-footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: auto;
+  padding: 15px 10px;
+  color: var(--texto-secundario);
+  font-size: 12px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+}
+
+/* ========================================
+  CONTENIDO PRINCIPAL
+======================================== */
+.main-content {
+  min-height: 100vh;
+  margin-left: 245px;
+  padding: 32px;
+  background: var(--fondo-app);
+  transition: background 0.2s;
+}
+
+/* ========================================
+  TEMA OSCURO
+======================================== */
+.app-layout.tema-oscuro .sidebar {
+  background: linear-gradient(180deg, #08141f 0%, #0c1d2b 50%, #16354a 100%);
+}
+
+.app-layout.tema-oscuro .main-content {
+  background: linear-gradient(180deg, #08141f 0%, #0c1d2b 50%, #16354a 100%);
+}
+
+/* ========================================
+  TEMA CLARO
+======================================== */
+.app-layout.tema-claro .sidebar {
+  background: var(--fondo-sidebar);
+  border-right-color: var(--borde-app);
+}
+
+.app-layout.tema-claro .main-content {
+  background: var(--fondo-app);
+}
+
+.app-layout.tema-claro .sidebar-brand h1,
+.app-layout.tema-claro .nav-link {
+  color: var(--texto-principal);
+}
+
+.app-layout.tema-claro .sidebar-brand span,
+.app-layout.tema-claro .sidebar-footer {
+  color: var(--texto-secundario);
+}
+
+/* ========================================
+  RESPONSIVE
+======================================== */
+
+@media (max-width: 700px) {
+  .sidebar {
+    width: 190px;
+    padding: 20px 12px;
+  }
+
+  .main-content {
+    margin-left: 190px;
+    padding: 20px;
+  }
+
+  .sidebar-brand h1 {
+    font-size: 15px;
+  }
+}

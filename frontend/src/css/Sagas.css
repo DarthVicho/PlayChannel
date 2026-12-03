@@ -1,0 +1,164 @@
+
+/* ========================================
+  PANEL DE SAGAS
+======================================== */
+
+.sagas-panel {
+  margin: 28px 0;
+  padding: 22px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .03);
+  color: var(--texto-principal);
+  transition: background 0.2s, border-color 0.2s;
+}
+
+/* ========================================
+  ENCABEZADO
+======================================== */
+
+.sagas-encabezado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.sagas-encabezado h2,
+.sagas-listado h3 {
+  margin: 0 0 6px;
+  color: var(--texto-principal);
+}
+
+.sagas-encabezado p {
+  margin: 0;
+  color: var(--texto-secundario);
+  opacity: .85;
+}
+
+/* ========================================
+  FORMULARIOS Y SELECTORES
+======================================== */
+
+.sagas-formulario,
+.sagas-selector,
+.sagas-agregar-pelicula {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 16px 0;
+}
+
+.sagas-formulario input,
+.sagas-formulario textarea,
+.sagas-selector select,
+.sagas-fila-agregar select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 7px;
+  background: #171717;
+  color: inherit;
+  font: inherit;
+  outline: none;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.sagas-formulario input:focus,
+.sagas-formulario textarea:focus,
+.sagas-selector select:focus,
+.sagas-fila-agregar select:focus {
+  border-color: #8b5cf6;
+}
+
+.sagas-formulario textarea {
+  resize: vertical;
+}
+
+/* ========================================
+  BOTONES Y FILAS
+======================================== */
+
+.sagas-botones,
+.sagas-fila-agregar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sagas-fila-agregar select {
+  flex: 1;
+  min-width: 180px;
+}
+
+/* ========================================
+  LISTADO DE SAGAS
+======================================== */
+
+.sagas-listado ol {
+  padding-left: 24px;
+}
+
+.sagas-listado li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, .1);
+  color: var(--texto-principal);
+}
+
+/* ========================================
+   TEMA CLARO
+======================================== */
+
+.app-layout.tema-claro .sagas-panel {
+  background: #ffffff;
+  border-color: #dce3eb;
+}
+
+.app-layout.tema-claro .sagas-encabezado h2,
+.app-layout.tema-claro .sagas-listado h3,
+.app-layout.tema-claro .sagas-listado li {
+  color: #263445;
+}
+
+.app-layout.tema-claro .sagas-encabezado p {
+  color: #64748b;
+}
+
+.app-layout.tema-claro .sagas-formulario input,
+.app-layout.tema-claro .sagas-formulario textarea,
+.app-layout.tema-claro .sagas-selector select,
+.app-layout.tema-claro .sagas-fila-agregar select {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #263445;
+}
+
+.app-layout.tema-claro .sagas-formulario input::placeholder,
+.app-layout.tema-claro .sagas-formulario textarea::placeholder {
+  color: #94a3b8;
+}
+
+.app-layout.tema-claro .sagas-listado li {
+  border-bottom-color: #e2e8f0;
+}
+
+/* ========================================
+  RESPONSIVE
+======================================== */
+
+@media (max-width: 640px) {
+  .sagas-encabezado {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .sagas-listado li {
+    align-items: flex-start;
+  }
+}

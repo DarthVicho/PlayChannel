@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import "../css/Reproductor.css";
+import "../../css/Reproductor.css";
 
 const API_URL = "http://127.0.0.1:5000";
 
-function Reproductor({ pelicula, onTerminado }) {
+function Reproductor({ pelicula, onTerminado, reproduccionAutomatica = true }) {
   const tipoContenido = pelicula?.tipo === "episodio" ? "episodios" : "peliculas";
   const urlVideo = pelicula?.tipo === "episodio"
     ? `${API_URL}/api/episodios/${pelicula.id}/video`
@@ -16,6 +16,7 @@ function Reproductor({ pelicula, onTerminado }) {
   const guardandoRef = useRef(false);
   const ultimoGuardadoRef = useRef(0);
   const cambioEnCursoRef = useRef(false);
+  const salidaGuardadaRef = useRef(false);
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
   const [reproduciendo, setReproduciendo] = useState(false);
@@ -24,6 +25,7 @@ function Reproductor({ pelicula, onTerminado }) {
   const [volumen, setVolumen] = useState(1);
   const [silenciado, setSilenciado] = useState(false);
   const [pantallaCompleta, setPantallaCompleta] = useState(false);
+  const reproduccionAutomaticaRef = useRef(reproduccionAutomatica);
 
   //Convierte los segundos en un formato de tiempo legible para los controles.
   const formatearTiempo = (segundos) => {
@@ -66,6 +68,25 @@ function Reproductor({ pelicula, onTerminado }) {
     }
   }, [pelicula?.id, urlProgreso]);
 
+  //Guarda la posición actual al salir de Inicio o cerrar la pestaña.
+  const guardarProgresoAlSalir = useCallback(() => {
+    const video = videoRef.current;
+    if (!video || !pelicula?.id || video.ended || cambioEnCursoRef.current) return;
+    if (!Number.isFinite(video.currentTime) || video.currentTime <= 0) return;
+    const datos = JSON.stringify({
+      posicion: video.currentTime,
+      terminado: false
+    });
+    fetch(urlProgreso, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: datos,
+      keepalive: true
+    }).catch(err => {
+      console.error("No se pudo guardar el progreso al salir:", err);
+    });
+  }, [pelicula?.id, urlProgreso]);
+
   //Guarda el contenido y solicita el siguiente elemento del canal.
   const avanzarContenido = useCallback(async () => {
     if (cambioEnCursoRef.current || typeof onTerminado !== "function") return;
@@ -84,10 +105,23 @@ function Reproductor({ pelicula, onTerminado }) {
     }
   }, [guardarProgreso, onTerminado]);
 
+  useEffect(() => {
+  reproduccionAutomaticaRef.current = reproduccionAutomatica;
+  }, [reproduccionAutomatica]);
+
   //Registra los eventos del video, recupera el progreso y gestiona el cambio automático.
   useEffect(() => {
     const video = videoRef.current;
     if (!video || !pelicula?.id) return;
+    salidaGuardadaRef.current = false;
+
+    const guardarAlSalir = () => {
+      if (salidaGuardadaRef.current) return;
+      salidaGuardadaRef.current = true;
+      guardarProgresoAlSalir();
+    };
+
+    window.addEventListener("pagehide", guardarAlSalir);
     let cancelado = false;
     let restaurarPendiente = null;
     cambioEnCursoRef.current = false;
@@ -129,9 +163,17 @@ function Reproductor({ pelicula, onTerminado }) {
     };
 
     //Solicita el siguiente contenido cuando termina el video.
-    const alTerminar = () => {
-      if (!cancelado) {
+    const alTerminar = async () => {
+      if (cancelado || cambioEnCursoRef.current) return;
+      if (reproduccionAutomaticaRef.current) {
         avanzarContenido();
+      } else {
+        cambioEnCursoRef.current = true;
+        try {
+          await guardarProgreso(true);
+        } finally {
+          cambioEnCursoRef.current = false;
+        }
       }
     };
 
@@ -180,6 +222,9 @@ function Reproductor({ pelicula, onTerminado }) {
 
     return () => {
       cancelado = true;
+      window.removeEventListener("pagehide", guardarAlSalir);
+      guardarAlSalir();
+      video.removeEventListener("timeupdate", actualizarTiempo);
       video.removeEventListener("timeupdate", actualizarTiempo);
       video.removeEventListener("loadedmetadata", actualizarDuracion);
       video.removeEventListener("durationchange", actualizarDuracion);
@@ -192,7 +237,7 @@ function Reproductor({ pelicula, onTerminado }) {
         video.removeEventListener("loadedmetadata", restaurarPendiente);
       }
     };
-  }, [pelicula?.id, guardarProgreso, avanzarContenido, urlProgreso]);
+  }, [pelicula?.id, guardarProgreso, avanzarContenido, urlProgreso, guardarProgresoAlSalir]);
 
   //Detecta cuándo el reproductor entra o sale de pantalla completa.
   useEffect(() => {
@@ -282,12 +327,14 @@ function Reproductor({ pelicula, onTerminado }) {
     <section className="reproductor" ref={contenedorRef}>
       {pelicula.ruta_archivo ? (
         <div className="reproductor-pantalla">
-          <video ref={videoRef} key={`${tipoContenido}-${pelicula.id}`} className="video-player" autoPlay preload="auto"
+          <video ref={videoRef} key={`${tipoContenido}-${pelicula.id}`} className="video-player" autoPlay={reproduccionAutomatica} preload="auto"
             playsInline src={urlVideo} onError={() => setError("No se pudo reproducir este video.")} onClick={alternarReproduccion}
             onCanPlay={(evento) => {
-              evento.currentTarget.play().catch(() => {
-                setMensaje("Pulsa reproducir para iniciar el video");
-              });
+              if (reproduccionAutomatica) {
+                evento.currentTarget.play().catch(() => {
+                  setMensaje("Pulsa reproducir para iniciar el video");
+                });
+              }
             }}
           />
 

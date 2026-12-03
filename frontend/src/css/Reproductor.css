@@ -447,3 +447,124 @@
   background: rgb(231 181 107 / 12%);
   transform: none;
 }
+
+/* ========================================
+  REPRODUCTOR - TEMA CLARO
+======================================== */
+
+.app-layout.tema-claro .reproductor {
+  --fondo: #f1f5f9;
+  --panel: #ffffff;
+  --texto: #263445;
+  --secundario: #64748b;
+  color: var(--texto);
+  background: var(--fondo);
+  border-color: #dce3eb;
+  box-shadow: 0 18px 40px rgb(15 23 42 / 10%);
+}
+
+/* Pantalla de video */
+.app-layout.tema-claro .reproductor .reproductor-pantalla {
+  background: #111827;
+}
+
+/* Marca de transmisión */
+.app-layout.tema-claro .reproductor .marca-transmision {
+  color: #ffffff;
+  background: rgb(15 23 42 / 85%);
+  border-color: rgb(231 181 107 / 45%);
+}
+
+/* Botón central */
+.app-layout.tema-claro .reproductor .boton-central {
+  color: #e7b56b;
+  background: rgb(15 23 42 / 85%);
+  border-color: #e7b56b;
+}
+
+/* Controles de video */
+.app-layout.tema-claro .reproductor .controles-video {
+  background: linear-gradient(transparent, rgb(15 23 42 / 95%));
+}
+
+.app-layout.tema-claro .reproductor .control-boton {
+  color: #ffffff;
+}
+
+.app-layout.tema-claro .reproductor .control-boton:hover {
+  color: #e7b56b;
+}
+
+.app-layout.tema-claro .reproductor .tiempo-video {
+  color: #f1f5f9;
+}
+
+/* Detalles del contenido */
+.app-layout.tema-claro .reproductor .reproductor-detalles {
+  background:
+    linear-gradient(110deg, rgb(231 181 107 / 10%), transparent 65%),
+    #ffffff;
+  border-top-color: #dce3eb;
+}
+
+.app-layout.tema-claro .reproductor .reproductor-detalles h2 {
+  color: #263445;
+}
+
+.app-layout.tema-claro .reproductor .reproductor-detalles p {
+  color: #64748b;
+}
+
+/* Etiqueta de sección */
+.app-layout.tema-claro .reproductor .section-label {
+  color: #b7791f;
+}
+
+.app-layout.tema-claro .reproductor .section-label::before {
+  background: #e7b56b;
+  box-shadow: 0 0 8px rgb(231 181 107 / 35%);
+}
+
+/* Reproductor vacío */
+.app-layout.tema-claro .reproductor .reproductor-vacio {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgb(231 181 107 / 15%), transparent 60%),
+    linear-gradient(145deg, #ffffff, #e9eef4 75%);
+}
+
+.app-layout.tema-claro .reproductor .reproductor-icono {
+  background: rgb(231 181 107 / 12%);
+  border-color: rgb(183 121 31 / 45%);
+  color: #b7791f;
+}
+
+.app-layout.tema-claro .reproductor .reproductor-vacio h2 {
+  color: #263445;
+}
+
+.app-layout.tema-claro .reproductor .reproductor-vacio p {
+  color: #64748b;
+}
+
+/* Mensajes */
+.app-layout.tema-claro .reproductor .reproductor-error {
+  color: #991b1b;
+  background: #fee2e2;
+  border-top-color: #fecaca;
+}
+
+.app-layout.tema-claro .reproductor .progreso-mensaje {
+  color: #854d0e;
+  background: #fef3c7;
+  border-top-color: #fde68a;
+}
+
+/* Botón siguiente */
+.app-layout.tema-claro .reproductor .boton-siguiente {
+  color: #b7791f;
+}
+
+.app-layout.tema-claro .reproductor .boton-siguiente:hover {
+  color: #8a5a16;
+  background: rgb(231 181 107 / 15%);
+}

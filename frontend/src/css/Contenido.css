@@ -1,7 +1,8 @@
 .contenido-page {
-  width: 100%;
-  max-width: 1400px;
-  margin: 0 auto;
+  min-height: 100%;
+  padding: 32px;
+  color: var(--texto-principal);
+  transition: background 0.2s, color 0.2s;
 }
 
 .page-header {
@@ -138,20 +139,6 @@
   border-radius: 10px;
 }
 
-@media (max-width: 650px) {
-  .biblioteca-resumen {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .biblioteca-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .page-header h1 {
-    font-size: 30px;
-  }
-}
-
 .boton-agregar {
   padding: 12px 18px;
   border: none;
@@ -259,23 +246,6 @@
   opacity: 0.6;
 }
 
-@media (max-width: 650px) {
-  .formulario-pelicula {
-    grid-template-columns: 1fr;
-  }
-
-  .formulario-pelicula h2,
-  .formulario-pelicula > p,
-  .formulario-pelicula input[type="file"],
-  .archivo-seleccionado,
-  .formulario-error,
-  .formulario-exito,
-  .formulario-acciones {
-    grid-column: 1;
-  }
-}
-
-
 .contenido-acciones {
   display: flex;
   align-items: center;
@@ -315,12 +285,127 @@
   color: #222;
 }
 
+/* CONTENIDO - TARJETAS EN MODO CLARO */
+.app-layout.tema-claro .contenido-page .resumen-card {
+  background: #ffffff;
+  border-color: #dce3eb;
+}
+
+.app-layout.tema-claro .contenido-page .resumen-card span {
+  color: #64748b;
+}
+
+.app-layout.tema-claro .contenido-page .resumen-card strong {
+  color: #c4b5fd;
+}
+
+.app-layout.tema-claro .contenido-page .biblioteca-card {
+  background: #ffffff;
+  border-color: #dce3eb;
+}
+
+.app-layout.tema-claro .contenido-page .biblioteca-card-info h3 {
+  color: #263445;
+}
+
+.app-layout.tema-claro .contenido-page .biblioteca-card-info p {
+  color: #64748b;
+}
+
+.app-layout.tema-claro .contenido-page .biblioteca-card-info span {
+  color: #22d3ee;
+}
+
+.app-layout.tema-claro .contenido-page .biblioteca-card:hover {
+  background: #f8fafc;
+  border-color: #8b5cf6;
+}
+
+/* FORMULARIO QUITAR CONTENIDO - MODO CLARO */
+.app-layout.tema-claro .formulario-contenedor {
+  background: #ffffff;
+  border-color: #dce3eb;
+}
+
+.app-layout.tema-claro .formulario-contenedor h2,
+.app-layout.tema-claro .formulario-contenedor p,
+.app-layout.tema-claro .formulario-eliminar label {
+  color: #263445;
+}
+
+/* FORMULARIOS DE CONTENIDO - TEMA CLARO */
+.app-layout.tema-claro .contenido-page .formulario-contenedor {
+  background: #ffffff;
+  border-color: #dce3eb;
+}
+
+.app-layout.tema-claro .contenido-page .formulario-pelicula label,
+.app-layout.tema-claro .contenido-page .formulario-eliminar label {
+  color: #263445;
+}
+
+.app-layout.tema-claro .contenido-page .formulario-pelicula h2,
+.app-layout.tema-claro .contenido-page .formulario-pelicula h3,
+.app-layout.tema-claro .contenido-page .formulario-pelicula h4,
+.app-layout.tema-claro .contenido-page .formulario-pelicula > p,
+.app-layout.tema-claro .contenido-page .formulario-contenedor > h2,
+.app-layout.tema-claro .contenido-page .formulario-contenedor > p {
+  color: #263445;
+}
+
+/* CAMPOS DE FORMULARIOS - MODO CLARO */
+.app-layout.tema-claro .contenido-page .formulario-pelicula input {
+  background: #ffffff;
+  color: #263445;
+  border: 1px solid #cbd5e1;
+}
+
+.app-layout.tema-claro .contenido-page .formulario-pelicula input::placeholder {
+  color: #94a3b8;
+}
+
+.app-layout.tema-claro .contenido-page .formulario-pelicula input:focus {
+  border-color: #8b5cf6;
+}
+
+/* SELECTOR DE ARCHIVOS */
+.app-layout.tema-claro .contenido-page .formulario-pelicula input[type="file"] {
+  background: #ffffff;
+  color: #263445;
+}
+
 @media (max-width: 600px) {
   .contenido-acciones {
     width: 100%;
   }
-
   .contenido-acciones button {
     flex: 1;
+  }
+}
+
+@media (max-width: 650px) {
+  .formulario-pelicula {
+    grid-template-columns: 1fr;
+  }
+  .formulario-pelicula h2,
+  .formulario-pelicula > p,
+  .formulario-pelicula input[type="file"],
+  .archivo-seleccionado,
+  .formulario-error,
+  .formulario-exito,
+  .formulario-acciones {
+    grid-column: 1;
+  }
+}
+
+@media (max-width: 650px) {
+  .biblioteca-resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .biblioteca-grid {
+    grid-template-columns: 1fr;
+  }
+  .page-header h1 {
+    font-size: 30px;
   }
 }

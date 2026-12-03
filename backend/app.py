@@ -1,6 +1,7 @@
 import os
 import math
 import uuid
+import json
 from pathlib import Path
 from flask import Flask, jsonify, request, send_file, send_from_directory
 from flask_cors import CORS
@@ -16,12 +17,27 @@ from backend.database import (
     marcar_pelicula_emitida,
     obtener_contenido_pendiente_ciclo,
     marcar_episodio_emitido,
+    marcar_inicio_canal_pendiente,
+    obtener_contenido_ciclo_con_inicio,
     obtener_catalogo_usuario,
     agregar_catalogo_usuario,
     eliminar_catalogo_usuario,
     obtener_catalogo_preestablecido,
     obtener_estadisticas_catalogo,
-    agregar_pelicula_catalogo
+    agregar_pelicula_catalogo,
+    crear_saga_usuario,
+    obtener_sagas_usuario,
+    obtener_peliculas_saga_usuario,
+    agregar_pelicula_saga_usuario,
+    eliminar_pelicula_saga_usuario,
+    actualizar_orden_saga_usuario,
+    editar_saga_usuario,
+    eliminar_saga_usuario,
+    obtener_configuracion_usuario,
+    actualizar_configuracion_usuario,
+    programar_configuracion_contenido,
+    obtener_configuracion_admin,
+    actualizar_configuracion_admin
 )
 
 from backend.random_engine import seleccionar_contenido
@@ -242,6 +258,120 @@ def mostrar_portada(nombre_archivo):
 def listar_series():
     return jsonify(obtener_series())
 
+
+# REGISTRAR UNA SERIE PERSONAL
+@app.route("/api/series", methods=["POST"])
+def agregar_serie_personal():
+    titulo = request.form.get("titulo", "").strip()
+    anio = request.form.get("anio", "").strip()
+    temporadas_json = request.form.get("temporadas", "")
+    if not titulo or not anio or not temporadas_json:
+        return jsonify({"error": "Debes completar el título, año y temporadas."}), 400
+    try:
+        anio = int(anio)
+        if anio < 1888 or anio > 2100:
+            raise ValueError()
+    except ValueError:
+        return jsonify({"error": "El año ingresado no es válido."}), 400
+    try:
+        temporadas = json.loads(temporadas_json)
+        if not isinstance(temporadas, list) or not temporadas:
+            raise ValueError()
+        for temporada in temporadas:
+            episodios = temporada.get("episodios")
+            if not isinstance(episodios, list) or not episodios:
+                raise ValueError()
+            for episodio in episodios:
+                if not episodio.get("titulo", "").strip():
+                    raise ValueError()
+                duracion = int(episodio.get("duracion", 0))
+                numero = int(episodio.get("numero", 0))
+                if duracion <= 0 or numero <= 0:
+                    raise ValueError()
+                clave_archivo = episodio.get("archivo")
+                archivo = request.files.get(clave_archivo)
+                if not archivo or not archivo.filename:
+                    raise ValueError()
+    except (ValueError, TypeError, AttributeError, json.JSONDecodeError):
+        return jsonify({"error": "Los datos de las temporadas o episodios no son válidos. Verifica también los videos."}), 400
+    conexion = None
+    cursor = None
+    videos_guardados = []
+    try:
+        conexion = conectar()
+        cursor = conexion.cursor()
+        cursor.execute(
+            """
+            INSERT INTO series (titulo, anio, descripcion, ruta_portada)
+            VALUES (%s, %s, NULL, NULL)
+            """,
+            (titulo, anio)
+        )
+        serie_id = cursor.lastrowid
+        for temporada in temporadas:
+            numero_temporada = int(temporada["numero"])
+            cursor.execute(
+                """
+                INSERT INTO temporadas (serie_id, numero)
+                VALUES (%s, %s)
+                """,
+                (serie_id, numero_temporada)
+            )
+            temporada_id = cursor.lastrowid
+            for episodio in temporada["episodios"]:
+                archivo = request.files.get(episodio["archivo"])
+                ruta_video = guardar_video_episodio(archivo)
+                if not ruta_video:
+                    raise ValueError("No se pudo guardar uno de los videos.")
+                videos_guardados.append(ruta_video)
+                cursor.execute(
+                    """
+                    INSERT INTO episodios
+                    (temporada_id, numero, titulo, duracion, ruta_archivo)
+                    VALUES (%s, %s, %s, %s, %s)
+                    """,
+                    (
+                        temporada_id,
+                        int(episodio["numero"]),
+                        episodio["titulo"].strip(),
+                        int(episodio["duracion"]),
+                        ruta_video
+                    )
+                )
+        cursor.execute(
+            """
+            INSERT INTO catalogo_usuario (tipo_contenido, contenido_id)
+            VALUES ('serie', %s)
+            """,
+            (serie_id,)
+        )
+        conexion.commit()
+        return jsonify({
+            "mensaje": "Serie personal registrada correctamente.",
+            "id": serie_id,
+            "titulo": titulo
+        }), 201
+    except ValueError as error:
+        if conexion:
+            conexion.rollback()
+        for ruta in videos_guardados:
+            eliminar_video(ruta)
+        return jsonify({"error": str(error)}), 400
+    except Exception as error:
+        if conexion:
+            conexion.rollback()
+        for ruta in videos_guardados:
+            eliminar_video(ruta)
+        if getattr(error, "errno", None) == 1062:
+            return jsonify({"error": "Ya existe una temporada o episodio con ese número."}), 409
+        app.logger.exception("Error al registrar una serie personal.")
+        return jsonify({"error": "No se pudo registrar la serie personal."}), 500
+    finally:
+        if cursor:
+            cursor.close()
+        if conexion:
+            conexion.close()
+
 # Guardar el progreso de una película
 @app.route("/api/peliculas/<int:pelicula_id>/progreso", methods=["POST"])
 def actualizar_progreso_pelicula(pelicula_id):
@@ -431,15 +561,18 @@ def consultar_progreso_episodio(episodio_id):
             conexion.close()
 
 # Selecciona aleatoriamente una película o episodio pendiente del ciclo compartido.
+
+# Selecciona el contenido inicial configurado o uno aleatorio del ciclo.
 @app.route("/api/canal/siguiente", methods=["GET"])
 def siguiente_contenido():
     try:
-        contenido = obtener_contenido_pendiente_ciclo()
-        seleccionada = seleccionar_contenido(contenido)
+        contenido, inicio = obtener_contenido_ciclo_con_inicio()
+        seleccionada = inicio if inicio is not None else seleccionar_contenido(contenido)
         if seleccionada is None:
             return jsonify({
                 "mensaje": "No hay contenido disponible para reproducir."
             }), 404
+        print(f"[SELECCIÓN] {seleccionada['tipo'].upper()}: {seleccionada['titulo']}")
         tipo = seleccionada["tipo"]
         if tipo == "pelicula":
             progreso = obtener_progreso(pelicula_id=seleccionada["id"])
@@ -510,6 +643,12 @@ def agregar_a_mi_contenido():
     if isinstance(contenido_id, bool) or not isinstance(contenido_id, int) or contenido_id <= 0:
         return jsonify({"mensaje": "ID de contenido inválido."}), 400
     try:
+        configuracion = obtener_configuracion_admin()
+        clave = "catalogo_peliculas_activo" if tipo == "pelicula" else "catalogo_series_activo"
+        if str(configuracion.get(clave, "1")) != "1":
+            return jsonify({
+                "mensaje": "Esta categoría está desactivada por el administrador."
+            }), 403
         agregado = agregar_catalogo_usuario(tipo, contenido_id)
         if not agregado:
             return jsonify({
@@ -544,11 +683,19 @@ def quitar_de_mi_contenido(tipo, contenido_id):
             "mensaje": "No se pudo quitar el contenido."
         }), 500
 
-# Obtiene el contenido incorporado por el administrador al catálogo.
+#Obtiene el catálogo preestablecido según la configuración del administrador.
 @app.route("/api/catalogo", methods=["GET"])
 def listar_catalogo():
     try:
         contenido = obtener_catalogo_preestablecido()
+        configuracion = obtener_configuracion_admin()
+        peliculas_activas = str(configuracion.get("catalogo_peliculas_activo", "1")) == "1"
+        series_activas = str(configuracion.get("catalogo_series_activo", "1")) == "1"
+        contenido = [
+            item for item in contenido
+            if (item["tipo_contenido"] == "pelicula" and peliculas_activas)
+            or (item["tipo_contenido"] == "serie" and series_activas)
+        ]
         return jsonify(contenido), 200
     except Exception:
         app.logger.exception("Error al consultar el catálogo.")
@@ -1831,6 +1978,217 @@ def obtener_siguiente_episodio(serie_id):
     finally:
         cursor.close()
         conexion.close()
+
+# ==========================================
+# GESTION DE SAGAS PERSONALIZADAS
+# ==========================================
+
+#Obtener todas las sagas personalizadas.
+@app.route("/api/sagas", methods=["GET"])
+def listar_sagas_usuario():
+    try:
+        sagas = obtener_sagas_usuario()
+        return jsonify(sagas), 200
+    except Exception:
+        app.logger.exception("Error al obtener las sagas.")
+        return jsonify({"mensaje": "No se pudieron obtener las sagas."}), 500
+
+#Crear una saga personalizada.
+@app.route("/api/sagas", methods=["POST"])
+def crear_saga():
+    datos = request.get_json(silent=True) or {}
+    nombre = datos.get("nombre", "").strip()
+    descripcion = datos.get("descripcion", "").strip()
+    if not nombre:
+        return jsonify({"mensaje": "Debes ingresar el nombre de la saga."}), 400
+    try:
+        saga_id = crear_saga_usuario(nombre, descripcion or None)
+        return jsonify({
+            "mensaje": "Saga creada correctamente.",
+            "id": saga_id
+        }), 201
+    except Exception:
+        app.logger.exception("Error al crear la saga.")
+        return jsonify({"mensaje": "No se pudo crear la saga."}), 500
+
+#Editar una saga personalizada.
+@app.route("/api/sagas/<int:saga_id>", methods=["PUT"])
+def actualizar_saga(saga_id):
+    datos = request.get_json(silent=True) or {}
+    nombre = datos.get("nombre", "").strip()
+    descripcion = datos.get("descripcion", "").strip()
+    if not nombre:
+        return jsonify({"mensaje": "Debes ingresar el nombre de la saga."}), 400
+    try:
+        sagas = obtener_sagas_usuario()
+        if not any(saga["id"] == saga_id for saga in sagas):
+            return jsonify({"mensaje": "La saga no existe."}), 404
+        editar_saga_usuario(saga_id, nombre, descripcion or None)
+        return jsonify({"mensaje": "Saga actualizada correctamente."}), 200
+    except Exception:
+        app.logger.exception("Error al actualizar la saga.")
+        return jsonify({"mensaje": "No se pudo actualizar la saga."}), 500
+
+#Eliminar una saga personalizada.
+@app.route("/api/sagas/<int:saga_id>", methods=["DELETE"])
+def borrar_saga(saga_id):
+    try:
+        eliminado = eliminar_saga_usuario(saga_id)
+        if not eliminado:
+            return jsonify({"mensaje": "La saga no existe."}), 404
+        return jsonify({"mensaje": "Saga eliminada correctamente."}), 200
+    except Exception:
+        app.logger.exception("Error al eliminar la saga.")
+        return jsonify({"mensaje": "No se pudo eliminar la saga."}), 500
+
+#Obtener las películas de una saga.
+@app.route("/api/sagas/<int:saga_id>/peliculas", methods=["GET"])
+def listar_peliculas_saga(saga_id):
+    try:
+        sagas = obtener_sagas_usuario()
+        if not any(saga["id"] == saga_id for saga in sagas):
+            return jsonify({"mensaje": "La saga no existe."}), 404
+        peliculas = obtener_peliculas_saga_usuario(saga_id)
+        return jsonify(peliculas), 200
+    except Exception:
+        app.logger.exception("Error al obtener las películas de la saga.")
+        return jsonify({"mensaje": "No se pudieron obtener las películas."}), 500
+
+#Agregar una película existente del catálogo a una saga.
+@app.route("/api/sagas/<int:saga_id>/peliculas", methods=["POST"])
+def agregar_pelicula_saga(saga_id):
+    datos = request.get_json(silent=True) or {}
+    pelicula_id = datos.get("pelicula_id")
+    if isinstance(pelicula_id, bool) or not isinstance(pelicula_id, int) or pelicula_id <= 0:
+        return jsonify({"mensaje": "El ID de la película no es válido."}), 400
+    try:
+        sagas = obtener_sagas_usuario()
+        if not any(saga["id"] == saga_id for saga in sagas):
+            return jsonify({"mensaje": "La saga no existe."}), 404
+        agregado = agregar_pelicula_saga_usuario(saga_id, pelicula_id)
+        if not agregado:
+            return jsonify({
+                "mensaje": "La película no pertenece al catálogo o ya está en esta saga."
+            }), 409
+        return jsonify({"mensaje": "Película agregada a la saga correctamente."}), 201
+    except Exception:
+        app.logger.exception("Error al agregar película a la saga.")
+        return jsonify({"mensaje": "No se pudo agregar la película a la saga."}), 500
+
+#Quitar una película de una saga sin eliminarla del catálogo.
+@app.route("/api/sagas/<int:saga_id>/peliculas/<int:pelicula_id>", methods=["DELETE"])
+def quitar_pelicula_saga(saga_id, pelicula_id):
+    try:
+        eliminado = eliminar_pelicula_saga_usuario(saga_id, pelicula_id)
+        if not eliminado:
+            return jsonify({"mensaje": "La película no pertenece a esta saga."}), 404
+        return jsonify({"mensaje": "Película quitada de la saga correctamente."}), 200
+    except Exception:
+        app.logger.exception("Error al quitar película de la saga.")
+        return jsonify({"mensaje": "No se pudo quitar la película de la saga."}), 500
+
+#Cambiar el orden de una película dentro de una saga.
+@app.route("/api/sagas/<int:saga_id>/peliculas/<int:pelicula_id>/orden", methods=["PUT"])
+def cambiar_orden_pelicula_saga(saga_id, pelicula_id):
+    datos = request.get_json(silent=True) or {}
+    orden = datos.get("orden")
+    if isinstance(orden, bool) or not isinstance(orden, int) or orden <= 0:
+        return jsonify({"mensaje": "El orden debe ser un número entero positivo."}), 400
+    try:
+        peliculas = obtener_peliculas_saga_usuario(saga_id)
+        if not any(pelicula["id"] == pelicula_id for pelicula in peliculas):
+            return jsonify({"mensaje": "La película no pertenece a esta saga."}), 404
+        actualizar_orden_saga_usuario(saga_id, pelicula_id, orden)
+        return jsonify({"mensaje": "Orden actualizado correctamente."}), 200
+    except Exception:
+        app.logger.exception("Error al actualizar el orden de la película.")
+        return jsonify({"mensaje": "No se pudo actualizar el orden."}), 500
+
+
+#Consultar las configuraciones del usuario.
+@app.route("/api/configuracion/usuario", methods=["GET"])
+def consultar_configuracion_usuario():
+    try:
+        configuracion = obtener_configuracion_usuario()
+        return jsonify(configuracion), 200
+    except Exception:
+        app.logger.exception("Error al consultar la configuración del usuario.")
+        return jsonify({"mensaje": "No se pudo obtener la configuración del usuario."}), 500
+
+#Actualizar una configuración del usuario.
+@app.route("/api/configuracion/usuario", methods=["PUT"])
+def modificar_configuracion_usuario():
+    datos = request.get_json(silent=True) or {}
+    clave = datos.get("clave")
+    if not isinstance(clave, str) or not clave:
+        return jsonify({"mensaje": "Debes indicar una configuración válida."}), 400
+    if "valor" not in datos:
+        return jsonify({"mensaje": "Debes indicar el valor de la configuración."}), 400
+    try:
+        actualizar_configuracion_usuario(clave, datos["valor"])
+        if clave in ("inicio_modo", "inicio_tipo", "inicio_contenido_id"):
+            marcar_inicio_canal_pendiente()
+        return jsonify({"mensaje": "Configuración del usuario actualizada correctamente."}), 200
+    except ValueError as error:
+        return jsonify({"mensaje": str(error)}), 400
+    except Exception:
+        app.logger.exception("Error al actualizar la configuración del usuario.")
+        return jsonify({"mensaje": "No se pudo actualizar la configuración del usuario."}), 500
+
+# Programa el cambio de categorías para el siguiente ciclo del canal.
+@app.route("/api/configuracion/usuario/contenido", methods=["PUT"])
+def modificar_contenido_configuracion_usuario():
+    datos = request.get_json(silent=True) or {}
+    if "incluir_peliculas" not in datos or "incluir_series" not in datos:
+        return jsonify({"mensaje": "Debes indicar las categorías que deseas activar."}), 400
+    try:
+        pendiente = programar_configuracion_contenido(
+            datos["incluir_peliculas"],
+            datos["incluir_series"]
+        )
+        if pendiente:
+            return jsonify({
+                "mensaje": "Cambio programado para el siguiente ciclo.",
+                "pendiente": True
+            }), 200
+        return jsonify({
+            "mensaje": "Se canceló el cambio pendiente. Se mantendrá la configuración actual.",
+            "pendiente": False
+        }), 200
+    except ValueError as error:
+        return jsonify({"mensaje": str(error)}), 400
+    except Exception:
+        app.logger.exception("Error al programar el cambio de categorías.")
+        return jsonify({"mensaje": "No se pudo programar el cambio de categorías."}), 500
+
+#Consultar las configuraciones del administrador.
+@app.route("/api/configuracion/admin", methods=["GET"])
+def consultar_configuracion_admin():
+    try:
+        configuracion = obtener_configuracion_admin()
+        return jsonify(configuracion), 200
+    except Exception:
+        app.logger.exception("Error al consultar la configuración del administrador.")
+        return jsonify({"mensaje": "No se pudo obtener la configuración del administrador."}), 500
+
+#Actualizar una configuración del administrador.
+@app.route("/api/configuracion/admin", methods=["PUT"])
+def modificar_configuracion_admin():
+    datos = request.get_json(silent=True) or {}
+    clave = datos.get("clave")
+    if not isinstance(clave, str) or not clave:
+        return jsonify({"mensaje": "Debes indicar una configuración válida."}), 400
+    if "valor" not in datos:
+        return jsonify({"mensaje": "Debes indicar el valor de la configuración."}), 400
+    try:
+        actualizar_configuracion_admin(clave, datos["valor"])
+        return jsonify({"mensaje": "Configuración del administrador actualizada correctamente."}), 200
+    except ValueError as error:
+        return jsonify({"mensaje": str(error)}), 400
+    except Exception:
+        app.logger.exception("Error al actualizar la configuración del administrador.")
+        return jsonify({"mensaje": "No se pudo actualizar la configuración del administrador."}), 500
+
 #MAIN
 if __name__ == "__main__":
     app.run(debug=True, port=5000)

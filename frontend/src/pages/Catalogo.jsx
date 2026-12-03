@@ -100,7 +100,7 @@ function Catalogo() {
             <header className="catalogo-header">
                 <div>
                     <span className="section-label">
-                        PLAYCHANNEL / BIBLIOTECA DISPONIBLE
+                        CATÁLOGO DISPONIBLE
                     </span>
                     <h1>Catálogo</h1>
                     <p>

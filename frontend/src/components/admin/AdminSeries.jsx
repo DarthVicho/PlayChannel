@@ -49,6 +49,12 @@ function AdminSeries() {
                     (serie) => serie.id === serieSeleccionada.id
                 );
                 setSerieSeleccionada(actualizada || null);
+                if (actualizada && temporadaSeleccionada) {
+                    const temporadaActualizada = actualizada.temporadas?.find(
+                        (temporada) => temporada.id === temporadaSeleccionada.id
+                    );
+                    setTemporadaSeleccionada(temporadaActualizada || null);
+                }
             }
         } catch (err) {
             setError(err.message);
@@ -352,9 +358,9 @@ function AdminSeries() {
                 </div>
                 <div className="admin-header-icon">⚙</div>
             </header>
-                <h2>{serieSeleccionada ? serieSeleccionada.titulo : "Administración de series"}</h2>
+                <h2>{editandoId ? "Editar series" : "Registro de series"}</h2>
                 <p className="admin-description">
-                    {serieSeleccionada ? "Administra las temporadas y episodios de esta serie." : "Registra y administra las series del catálogo preestablecido."}
+                    {serieSeleccionada ? "Modifica los datos de la serie seleccionada." : "Incorpora nuevas series al catálogo preestablecido."}
                 </p>
                 {mensaje && (
                     <div className="admin-message">
@@ -370,11 +376,6 @@ function AdminSeries() {
                 {!serieSeleccionada && (
                     <>
                     <form className="admin-form" onSubmit={guardarSerie}>
-                        <h3>
-                            {editandoId
-                                ? "Editar serie"
-                                : "Registrar nueva serie"}
-                        </h3>
                         <div className="admin-form-group">
                             <label htmlFor="titulo-serie">
                                 Título de la serie
@@ -399,9 +400,7 @@ function AdminSeries() {
                             {editandoId && (
                                 <div className="admin-current-file">
                                     <span>
-                                        {portadaActual
-                                            ? `Portada actual: ${obtenerNombreArchivo(portadaActual)}`
-                                            : "No hay una portada registrada para esta serie."}
+                                        {portadaActual ? `Portada actual: ${obtenerNombreArchivo(portadaActual)}` : "No hay una portada registrada para esta serie."}
                                     </span>
                                     <button type="button" className="admin-delete-file-button" onClick={eliminarPortada} disabled={guardando || !portadaActual}>
                                         {guardando ? "Eliminando..." : "Eliminar portada"}
@@ -415,11 +414,11 @@ function AdminSeries() {
                             )}
                         </div>
                         <div className="admin-form-actions">
-                            <button type="submit" disabled={guardando}>
+                            <button className="admin-submit-button" type="submit" disabled={guardando}>
                                 {guardando ? "Guardando..." : editandoId ? "Guardar cambios" : "Registrar serie"}
                             </button>
                             {editandoId && (
-                                <button type="button" onClick={limpiarFormularioSerie}>
+                                <button className="admin-back-button"  type="button" onClick={limpiarFormularioSerie}>
                                     Cancelar edición
                                 </button>
                                 )}
@@ -427,7 +426,7 @@ function AdminSeries() {
                     </form>
                     <br/>
                     <div className="admin-list">
-                        <h3>Series registradas</h3>
+                        <h2>Series registradas</h2>
                         {cargando ? (
                             <p>Cargando series...</p>
                         ) : series.length === 0 ? (
@@ -460,19 +459,14 @@ function AdminSeries() {
                                     </p>
                                 </div>
                                 <div className="admin-serie-actions">
-                                    <button type="button" onClick={() => {
-                                            setSerieSeleccionada(serie);
-                                            setTemporadaSeleccionada(null);
-                                            limpiarFormularioSerie();
-                                            setMensaje("");
-                                            setError("");}}>
-                                        Administrar
+                                    <button className="admin-submit-button" type="button" onClick={() => {setSerieSeleccionada(serie); setTemporadaSeleccionada(null); limpiarFormularioSerie(); setMensaje(""); setError("");}}>
+                                        Administrar Serie
                                     </button>
-                                    <button type="button" onClick={() => editarSerie(serie)}>
-                                        Editar
+                                    <button className="admin-edit-button"  type="button" onClick={() => editarSerie(serie)}>
+                                        Editar Serie
                                     </button>
-                                    <button type="button" onClick={() => eliminarSerie(serie)}>
-                                        Eliminar
+                                    <button className="admin-delete-button" type="button" onClick={() => eliminarSerie(serie)}>
+                                        Eliminar Serie
                                     </button>
                                 </div>
                             </article>
@@ -485,20 +479,24 @@ function AdminSeries() {
                 {/* ADMINISTRACIÓN DE TEMPORADAS */}
                 {serieSeleccionada && !temporadaSeleccionada && (
                     <>
+                    <button type="button" className="admin-back-button" onClick={() => {setSerieSeleccionada(null); setTemporadaSeleccionada(null); limpiarFormularioSerie(); setMensaje(""); setError(""); }}>
+                        ← Volver a series
+                    </button>
                     <form className="admin-form" onSubmit={agregarTemporada}>
-                        <h3>Agregar temporada</h3>
+                        <h2>Agregar temporada</h2>
                         <div className="admin-form-group">
                             <label htmlFor="numero-temporada">
                                 Número de temporada
                             </label>
                             <input id="numero-temporada" type="number" min="1" value={numeroTemporada} onChange={(e) => setNumeroTemporada(e.target.value)} placeholder="Ej. 1" required />
                         </div>
-                        <button type="submit" disabled={guardando}>
+                        <button className="admin-submit-button" type="submit" disabled={guardando}>
                             {guardando ? "Guardando..." : "Agregar temporada"}
                         </button>
                     </form>
+                    <br />
                     <div className="admin-list">
-                        <h3>Temporadas</h3>
+                        <h2>Temporadas</h2>
                         {temporadas.length === 0 ? (
                             <p>Esta serie todavía no tiene temporadas.</p>
                             ) : (
@@ -515,10 +513,10 @@ function AdminSeries() {
                                             {temporada.episodios?.length || 0} {" "}episodios
                                         </p>
                                         <div className="admin-form-actions">
-                                            <button type="button" onClick={() => setTemporadaSeleccionada(temporada)}>
+                                            <button className="admin-submit-button" type="button" onClick={() => setTemporadaSeleccionada(temporada)}>
                                                 Ver episodios
                                             </button>
-                                            <button type="button" onClick={() => eliminarTemporada(temporada)}>
+                                            <button className="admin-delete-button" type="button" onClick={() => eliminarTemporada(temporada)}>
                                                 Eliminar
                                             </button>
                                         </div>
@@ -532,22 +530,16 @@ function AdminSeries() {
                 {/* ADMINISTRACIÓN DE EPISODIOS */}
                 {serieSeleccionada && temporadaSeleccionada && (
                     <>
-                    <button type="button" className="admin-back-button" onClick={() => {
-                            setTemporadaSeleccionada(null);
-                            limpiarFormularioEpisodio();
-                            setMensaje("");
-                            setError("");
-                        }}
-                    >
+                    <button type="button" className="admin-back-button" onClick={() => {setTemporadaSeleccionada(null); limpiarFormularioEpisodio(); setMensaje(""); setError("");}}>
                         ← Volver a temporadas
                     </button>
-                    <h3>
+                    <h2>
                         Temporada {temporadaSeleccionada.numero}
-                    </h3>
+                    </h2>
                     <form className="admin-form" onSubmit={guardarEpisodio}>
-                        <h3>
+                        <h2>
                             {episodioEditandoId ? "Editar episodio" : "Registrar episodio"}
-                        </h3>
+                        </h2>
                         <div className="admin-form-row">
                             <div className="admin-form-group">
                                 <label htmlFor="numero-episodio">
@@ -580,18 +572,19 @@ function AdminSeries() {
                             )}
                         </div>
                         <div className="admin-form-actions">
-                            <button type="submit" disabled={guardando}>
+                            <button className="admin-submit-button" type="submit" disabled={guardando}>
                                 {guardando ? "Guardando..." : episodioEditandoId ? "Guardar cambios" : "Registrar episodio"}
                             </button>
                             {episodioEditandoId && (
-                                <button type="button" onClick={limpiarFormularioEpisodio}>
+                                <button className="admin-back-button" type="button" onClick={limpiarFormularioEpisodio}>
                                     Cancelar edición
                                 </button>
                             )}
                         </div>
                     </form>
+                    <br />
                     <div className="admin-list">
-                        <h3>Episodios registrados</h3>
+                        <h2>Episodios registrados</h2>
                         {episodios.length === 0 ? (
                             <p>
                                 Esta temporada todavía no tiene episodios.
@@ -614,15 +607,15 @@ function AdminSeries() {
                                             Video:{" "}{episodio.ruta_archivo ? "Cargado" : "Sin video"}
                                         </p>
                                         <div className="admin-form-actions">
-                                            <button type="button" onClick={() => editarEpisodio(episodio)}>
+                                            <button className="admin-edit-button" type="button" onClick={() => editarEpisodio(episodio)}>
                                                 Editar
                                             </button>
                                             {episodio.ruta_archivo && (
-                                                <button type="button" onClick={() => eliminarVideo(episodio)}>
+                                                <button className="admin-delete-button" type="button" onClick={() => eliminarVideo(episodio)}>
                                                     Eliminar video
                                                 </button>
                                             )}
-                                            <button type="button" onClick={() => eliminarEpisodio(episodio)}>
+                                            <button className="admin-delete-button" type="button" onClick={() => eliminarEpisodio(episodio)}>
                                                 Eliminar episodio
                                             </button>
                                         </div>
